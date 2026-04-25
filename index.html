@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Family Planner – Vamsi, Shilpa & Aarya</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Lora:wght@400;600&family=DM+Sans:wght@300;400;500&display=swap');
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root { --navy: #1a1a2e; --purple: #6C63FF; --pink: #FF6B9D; --green: #4CAF50; --red: #FF4D4D; --bg: #f5f4f0; --card: #ffffff; --text: #1a1a2e; --muted: #999; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); min-height: 100vh; padding-bottom: 60px; }
+  .header { background: var(--navy); padding: 28px 20px 22px; position: relative; overflow: hidden; }
+  .header::before { content: ''; position: absolute; top: -40px; right: -40px; width: 180px; height: 180px; border-radius: 50%; background: rgba(108,99,255,0.18); }
+  .header::after { content: ''; position: absolute; bottom: -50px; left: 40px; width: 120px; height: 120px; border-radius: 50%; background: rgba(255,107,157,0.13); }
+  .header-inner { position: relative; max-width: 520px; margin: 0 auto; }
+  .header-label { font-size: 11px; color: #aaa; letter-spacing: 3px; text-transform: uppercase; margin-bottom: 4px; }
+  .header-title { font-family: 'Lora', serif; color: #fff; font-size: 24px; font-weight: 600; }
+  .header-stats { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+  .stat-badge { border-radius: 20px; padding: 3px 12px; font-size: 12px; }
+  .stat-total { background: rgba(255,255,255,0.1); color: #ddd; }
+  .stat-done { background: rgba(76,175,80,0.2); color: #81c784; }
+  .stat-remaining { background: rgba(255,77,77,0.2); color: #ef9a9a; }
+  .sync-bar { max-width: 520px; margin: 0 auto; padding: 8px 20px; display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+  .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: #ccc; flex-shrink: 0; transition: background 0.3s; }
+  .sync-dot.live { background: var(--green); box-shadow: 0 0 6px var(--green); }
+  .sync-dot.error { background: var(--red); }
+  .main { max-width: 520px; margin: 0 auto; padding: 0 16px; }
+  .add-btn { width: 100%; margin-top: 16px; padding: 14px; background: var(--purple); color: #fff; border: none; border-radius: 14px; font-size: 15px; font-family: 'DM Sans', sans-serif; cursor: pointer; transition: all 0.2s; }
+  .add-btn.open { background: #eee; color: #555; }
+  .form-card { background: var(--card); border-radius: 16px; padding: 20px; margin-top: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+  .form-label { font-size: 11px; color: var(--purple); font-weight: 500; letter-spacing: 1.5px; margin-bottom: 14px; }
+  .form-input { width: 100%; padding: 11px 14px; border: 1.5px solid #e0e0e0; border-radius: 10px; font-size: 15px; font-family: 'DM Sans', sans-serif; outline: none; margin-bottom: 12px; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .form-group label { font-size: 11px; color: var(--muted); letter-spacing: 1px; display: block; margin-bottom: 4px; }
+  .form-select { width: 100%; padding: 9px 10px; border: 1.5px solid #e0e0e0; border-radius: 10px; font-size: 14px; font-family: 'DM Sans', sans-serif; background: #fafafa; outline: none; }
+  .form-textarea { width: 100%; padding: 10px 14px; border: 1.5px solid #e0e0e0; border-radius: 10px; font-size: 14px; font-family: 'DM Sans', sans-serif; outline: none; resize: none; margin-bottom: 14px; }
+  .submit-btn { width: 100%; padding: 13px; background: var(--navy); color: #fff; border: none; border-radius: 12px; font-size: 15px; font-family: 'DM Sans', sans-serif; cursor: pointer; }
+  .filters { margin-top: 16px; display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+  .filters::-webkit-scrollbar { display: none; }
+  .filter-btn { padding: 6px 14px; border-radius: 20px; border: 1.5px solid #ddd; background: #fff; color: #777; font-size: 13px; cursor: pointer; white-space: nowrap; font-family: 'DM Sans', sans-serif; }
+  .filter-btn.active-status { border-color: var(--purple); background: var(--purple); color: #fff; }
+  .filter-btn.active-member { border-color: var(--pink); background: var(--pink); color: #fff; }
+  .filter-divider { width: 1px; background: #ddd; flex-shrink: 0; margin: 0 2px; }
+  .priority-filters { margin-top: 8px; display: flex; gap: 8px; overflow-x: auto; }
+  .priority-filters::-webkit-scrollbar { display: none; }
+  .task-list { margin-top: 14px; }
+  .empty-state { text-align: center; padding: 40px 0; color: #bbb; font-size: 15px; }
+  .task-card { background: var(--card); border-radius: 14px; padding: 14px 16px; margin-bottom: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); border-left: 4px solid #ccc; transition: opacity 0.2s; }
+  .task-card.done { opacity: 0.55; }
+  .task-row { display: flex; align-items: flex-start; gap: 12px; }
+  .check-btn { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #ddd; background: transparent; cursor: pointer; flex-shrink: 0; margin-top: 2px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 12px; transition: all 0.2s; }
+  .check-btn.checked { background: var(--green); border-color: var(--green); }
+  .task-body { flex: 1; min-width: 0; }
+  .task-title { font-size: 15px; color: var(--text); word-break: break-word; line-height: 1.4; }
+  .task-title.done { text-decoration: line-through; color: #aaa; }
+  .task-note { font-size: 12px; color: #aaa; margin-top: 3px; }
+  .task-meta { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; align-items: center; }
+  .tag { font-size: 12px; border-radius: 8px; padding: 2px 8px; }
+  .task-assignee { font-size: 12px; color: #777; }
+  .task-due { font-size: 12px; color: #999; }
+  .task-due.overdue { color: var(--red); }
+  .task-completed-by { font-size: 11px; color: var(--green); margin-top: 4px; }
+  .task-actions { display: flex; gap: 4px; flex-shrink: 0; }
+  .icon-btn { background: none; border: none; cursor: pointer; font-size: 15px; padding: 2px 4px; opacity: 0.45; }
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--navy); color: #fff; padding: 10px 22px; border-radius: 30px; font-size: 14px; box-shadow: 0 4px 16px rgba(0,0,0,0.2); z-index: 999; white-space: nowrap; }
+  .loading { text-align: center; padding: 50px 0; color: var(--muted); font-size: 15px; }
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="header-inner">
+    <div class="header-label">Family Planner</div>
+    <div class="header-title">Vamsi, Shilpa & Aarya 🏠</div>
+    <div class="header-stats">
+      <span class="stat-badge stat-total" id="stat-total">0 total</span>
+      <span class="stat-badge stat-done" id="stat-done">0 done</span>
+      <span class="stat-badge stat-remaining" id="stat-remaining">0 remaining</span>
+    </div>
+  </div>
+</div>
+<div class="sync-bar">
+  <div class="sync-dot" id="sync-dot"></div>
+  <span id="sync-text">Connecting...</span>
+</div>
+<div class="main">
+  <button class="add-btn" id="add-btn" onclick="toggleForm()">+ Add New Task</button>
+  <div class="form-card" id="form-card" style="display:none;">
+    <div class="form-label" id="form-mode-label">NEW TASK</div>
+    <input class="form-input" id="f-title" placeholder="What needs to be done?" />
+    <div class="form-grid">
+      <div class="form-group"><label>ASSIGNED TO</label>
+        <select class="form-select" id="f-assignee"><option>Vamsi</option><option>Shilpa</option><option>Aarya</option></select>
+      </div>
+      <div class="form-group"><label>PRIORITY</label>
+        <select class="form-select" id="f-priority"><option>High</option><option selected>Medium</option><option>Low</option></select>
+      </div>
+      <div class="form-group"><label>CATEGORY</label>
+        <select class="form-select" id="f-category"><option>Home</option><option>Work</option><option>Shopping</option><option>School</option><option>Health</option><option>Other</option></select>
+      </div>
+      <div class="form-group"><label>DUE DATE</label>
+        <input type="date" class="form-select" id="f-due" />
+      </div>
+    </div>
+    <textarea class="form-textarea" id="f-note" rows="2" placeholder="Optional note..."></textarea>
+    <button class="submit-btn" id="submit-btn" onclick="submitTask()">Add Task</button>
+  </div>
+  <div class="filters" id="status-filters">
+    <button class="filter-btn active-status" onclick="setFilter('status','Active',this)">Active</button>
+    <button class="filter-btn" onclick="setFilter('status','Done',this)">Done</button>
+    <button class="filter-btn" onclick="setFilter('status','All',this)">All</button>
+    <div class="filter-divider"></div>
+    <button class="filter-btn active-member" onclick="setFilter('member','All',this)">👨‍👩‍👧 All</button>
+    <button class="filter-btn" onclick="setFilter('member','Vamsi',this)">👨 Vamsi</button>
+    <button class="filter-btn" onclick="setFilter('member','Shilpa',this)">👩 Shilpa</button>
+    <button class="filter-btn" onclick="setFilter('member','Aarya',this)">👧 Aarya</button>
+  </div>
+  <div class="priority-filters">
+    <button class="filter-btn" onclick="setFilter('priority','All',this)" id="pf-all">All priorities</button>
+    <button class="filter-btn" onclick="setFilter('priority','High',this)">● High</button>
+    <button class="filter-btn" onclick="setFilter('priority','Medium',this)">● Medium</button>
+    <button class="filter-btn" onclick="setFilter('priority','Low',this)">● Low</button>
+  </div>
+  <div class="task-list" id="task-list"><div class="loading">Connecting to Firebase…</div></div>
+</div>
+<div class="toast" id="toast" style="display:none;"></div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, collection, addDoc, onSnapshot, updateDoc, deleteDoc, doc, serverTimestamp, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+const firebaseConfig = { apiKey: "AIzaSyCAzra0GMvrGKvTnjQyM-HE5NXtptd4zCs", authDomain: "family-tasks-55ff4.firebaseapp.com", projectId: "family-tasks-55ff4", storageBucket: "family-tasks-55ff4.firebasestorage.app", messagingSenderId: "1015329504337", appId: "1:1015329504337:web:7ff93eaa81f4ed272a0c70" };
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const tasksCol = collection(db, "tasks");
+let tasks = [], filters = { status: "Active", member: "All", priority: "All" }, editId = null, formOpen = false;
+const PRIORITY_COLOR = { High:{border:"#FF4D4D",bg:"#fff0f0",text:"#c0392b"}, Medium:{border:"#F5A623",bg:"#fff8ed",text:"#b7770a"}, Low:{border:"#4CAF50",bg:"#f0fff2",text:"#2e7d32"} };
+const CATEGORY_COLOR = { Home:"#6C63FF",Work:"#0099FF",Shopping:"#FF6B9D",School:"#FF9800",Health:"#00BCD4",Other:"#9E9E9E" };
+const MEMBER_AVATAR = { Vamsi:"👨",Shilpa:"👩",Aarya:"👧" };
+function setSyncStatus(s){
+  const dot=document.getElementById('sync-dot'),txt=document.getElementById('sync-text');
+  if(s==='live'){dot.className='sync-dot live';txt.textContent='Live – syncing in real time';}
+  else if(s==='error'){dot.className='sync-dot error';txt.textContent='Connection error – check internet';}
+  else{dot.className='sync-dot';txt.textContent='Connecting…';}
+}
+onSnapshot(query(tasksCol,orderBy("createdAt","desc")),(snap)=>{
+  tasks=snap.docs.map(d=>({id:d.id,...d.data()}));
+  setSyncStatus('live');renderTasks();updateStats();
+},(e)=>{console.error(e);setSyncStatus('error');});
+function renderTasks(){
+  const list=document.getElementById('task-list');
+  const filtered=tasks.filter(t=>{
+    if(filters.status==='Active'&&t.done)return false;
+    if(filters.status==='Done'&&!t.done)return false;
+    if(filters.member!=='All'&&t.assignee!==filters.member)return false;
+    if(filters.priority!=='All'&&t.priority!==filters.priority)return false;
+    return true;
+  });
+  if(!filtered.length){list.innerHTML=`<div class="empty-state">${tasks.length===0?'No tasks yet — add your first one! 🎉':'No tasks match this filter.'}</div>`;return;}
+  list.innerHTML=filtered.map(t=>{
+    const pc=PRIORITY_COLOR[t.priority]||PRIORITY_COLOR.Medium;
+    const cc=CATEGORY_COLOR[t.category]||'#999';
+    const isOverdue=t.dueDate&&!t.done&&new Date(t.dueDate)<new Date();
+    const dueStr=t.dueDate?new Date(t.dueDate+'T00:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}):'';
+    const avatar=MEMBER_AVATAR[t.assignee]||'👤';
+    const done=t.done&&t.completedBy?`<div class="task-completed-by">✓ Completed by ${t.completedBy}</div>`:'';
+    return `<div class="task-card ${t.done?'done':''}" style="border-left-color:${pc.border};">
+      <div class="task-row">
+        <button class="check-btn ${t.done?'checked':''}" onclick="toggleDone('${t.id}',${t.done})">${t.done
